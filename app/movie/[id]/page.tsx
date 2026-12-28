@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
-import { getTrailerKey } from '@/lib/tmdb';
+import { getCast, getTrailerKey } from '@/lib/tmdb';
 import type { LogEntry, Movie } from '@/types';
 import { MovieDetail } from './MovieDetail';
 
@@ -72,10 +72,11 @@ export default async function MoviePage({ params }: Props) {
 
   const { entry, tmdbId } = result;
 
-  const [{ data: { user } }, trailerKey] = await Promise.all([
+  const [{ data: { user } }, trailerKey, cast] = await Promise.all([
     (await createClient()).auth.getUser(),
     getTrailerKey(tmdbId),
+    getCast(tmdbId),
   ]);
 
-  return <MovieDetail entry={entry} isOwner={!!user} trailerKey={trailerKey} />;
+  return <MovieDetail entry={entry} isOwner={!!user} trailerKey={trailerKey} cast={cast} />;
 }

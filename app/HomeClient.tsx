@@ -225,6 +225,11 @@ export function HomeClient({
                 </div>
                 <p className={styles.tagline}>
                     Films we watched in cinema in 2026
+                    {entries.length > 0 && (
+                        <span className={styles.count}>
+                            {" "}&middot; {entries.length} total
+                        </span>
+                    )}
                 </p>
             </header>
 

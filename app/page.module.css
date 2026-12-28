@@ -73,6 +73,11 @@
   letter-spacing: 0.01em;
 }
 
+.count {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 .main {
   width: 100%;
   max-width: 960px;

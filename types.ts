@@ -8,6 +8,13 @@ export interface Movie {
   vote_average: number;
 }
 
+export interface CastMember {
+  id: number;
+  name: string;
+  character: string;
+  profile_path: string | null;
+}
+
 export interface TMDBSearchResponse {
   page: number;
   results: Movie[];

@@ -1,5 +1,5 @@
 import 'server-only';
-import type { TMDBSearchResponse } from '@/types';
+import type { CastMember, TMDBSearchResponse } from '@/types';
 
 const TMDB_BASE = 'https://api.themoviedb.org/3';
 
@@ -42,4 +42,24 @@ export async function getTrailerKey(tmdbId: number): Promise<string | null> {
     videos[0];
 
   return trailer?.key ?? null;
+}
+
+export async function getCast(tmdbId: number, limit = 8): Promise<CastMember[]> {
+  try {
+    const res = await fetch(
+      `${TMDB_BASE}/movie/${tmdbId}/credits?language=en-US`,
+      { headers, next: { revalidate: 86400 } },
+    );
+
+    if (!res.ok) return [];
+
+    // TMDB returns cast in billing order
+    const data = await res.json() as { cast?: CastMember[] };
+    return (data.cast ?? [])
+      .slice(0, limit)
+      .map(({ id, name, character, profile_path }) => ({ id, name, character, profile_path }));
+  } catch {
+    // Cast is supplementary, so never fail the page over it
+    return [];
+  }
 }

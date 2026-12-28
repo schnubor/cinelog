@@ -6,16 +6,18 @@ import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import { ParallaxCard } from '@/components/ParallaxCard';
 import { AddMovieModal } from '@/components/AddMovieModal';
 import type { MovieFormData } from '@/components/AddMovieModal';
-import type { LogEntry } from '@/types';
+import { posterUrl } from '@/lib/tmdb-image';
+import type { CastMember, LogEntry } from '@/types';
 import styles from './MovieDetail.module.css';
 
 interface MovieDetailProps {
   entry: LogEntry;
   isOwner: boolean;
   trailerKey: string | null;
+  cast: CastMember[];
 }
 
-export function MovieDetail({ entry: initialEntry, isOwner, trailerKey }: MovieDetailProps) {
+export function MovieDetail({ entry: initialEntry, isOwner, trailerKey, cast }: MovieDetailProps) {
   const router = useRouter();
   const [entry, setEntry] = useState(initialEntry);
   const [editing, setEditing] = useState(false);
@@ -100,8 +102,38 @@ export function MovieDetail({ entry: initialEntry, isOwner, trailerKey }: MovieD
           </div>
         )}
 
-        {trailerKey && (
+        {cast.length > 0 && (
           <div className={`${styles.section} ${styles.animDelay2}`}>
+            <span className={styles.sectionLabel}>Cast</span>
+            <ul className={styles.castList}>
+              {cast.map((member) => (
+                <li key={member.id} className={styles.castMember}>
+                  {member.profile_path ? (
+                    <img
+                      src={posterUrl(member.profile_path, 'w185')}
+                      alt=""
+                      className={styles.castPhoto}
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span className={styles.castPhoto} aria-hidden="true">
+                      {member.name.charAt(0)}
+                    </span>
+                  )}
+                  <div className={styles.castText}>
+                    <span className={styles.castName}>{member.name}</span>
+                    {member.character && (
+                      <span className={styles.castCharacter}>{member.character}</span>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {trailerKey && (
+          <div className={`${styles.section} ${styles.animDelay3}`}>
             <span className={styles.sectionLabel}>Trailer</span>
             <div className={styles.trailerEmbed}>
               <iframe
@@ -115,7 +147,7 @@ export function MovieDetail({ entry: initialEntry, isOwner, trailerKey }: MovieD
         )}
 
         {hasComments && (
-          <div className={`${styles.comments} ${styles.animDelay3}`}>
+          <div className={`${styles.comments} ${styles.animDelay4}`}>
             {entry.comment && (
               <div className={styles.commentBlock}>
                 <span className={styles.sectionLabel}>What he said</span>

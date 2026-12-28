@@ -102,6 +102,55 @@
   font-weight: 400;
 }
 
+/* ── Cast ── */
+.castList {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin-top: 4px;
+}
+
+.castMember {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.castPhoto {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.castText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.castName {
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.castCharacter {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
 .trailerEmbed {
   position: relative;
   width: 100%;
@@ -149,6 +198,7 @@
 .animDelay1 { animation-delay: 0.15s; }
 .animDelay2 { animation-delay: 0.28s; }
 .animDelay3 { animation-delay: 0.40s; }
+.animDelay4 { animation-delay: 0.52s; }
 
 /* ── Animations ── */
 @keyframes heroReveal {
@@ -182,6 +232,10 @@
   .content {
     padding: 0 16px 80px;
     gap: 36px;
+  }
+
+  .castList {
+    gap: 16px 12px;
   }
 
   .comments {
