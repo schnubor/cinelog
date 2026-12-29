@@ -1,5 +1,5 @@
 import 'server-only';
-import type { CastMember, TMDBSearchResponse } from '@/types';
+import type { MovieDetails, TMDBSearchResponse } from '@/types';
 
 const TMDB_BASE = 'https://api.themoviedb.org/3';
 
@@ -21,45 +21,57 @@ export async function searchMovies(query: string): Promise<TMDBSearchResponse> {
   return res.json();
 }
 
-export async function getTrailerKey(tmdbId: number): Promise<string | null> {
-  const res = await fetch(
-    `${TMDB_BASE}/movie/${tmdbId}/videos?language=en-US`,
-    { headers, next: { revalidate: 3600 } },
-  );
+const NO_DETAILS: MovieDetails = {
+  trailerKey: null,
+  cast: [],
+  directors: [],
+  genres: [],
+  runtime: null,
+};
 
-  if (!res.ok) return null;
+const CAST_LIMIT = 8;
 
-  const data = await res.json() as {
-    results: { key: string; site: string; type: string; official: boolean }[];
-  };
-
-  // Prefer official YouTube trailers, then any YouTube trailer, then any YouTube video
-  const videos = data.results.filter((v) => v.site === 'YouTube');
-  const trailer =
-    videos.find((v) => v.type === 'Trailer' && v.official) ??
-    videos.find((v) => v.type === 'Trailer') ??
-    videos.find((v) => v.type === 'Teaser') ??
-    videos[0];
-
-  return trailer?.key ?? null;
-}
-
-export async function getCast(tmdbId: number, limit = 8): Promise<CastMember[]> {
+export async function getMovieDetails(tmdbId: number): Promise<MovieDetails> {
   try {
     const res = await fetch(
-      `${TMDB_BASE}/movie/${tmdbId}/credits?language=en-US`,
+      `${TMDB_BASE}/movie/${tmdbId}?append_to_response=credits,videos&language=en-US`,
       { headers, next: { revalidate: 86400 } },
     );
 
-    if (!res.ok) return [];
+    if (!res.ok) return NO_DETAILS;
 
-    // TMDB returns cast in billing order
-    const data = await res.json() as { cast?: CastMember[] };
-    return (data.cast ?? [])
-      .slice(0, limit)
-      .map(({ id, name, character, profile_path }) => ({ id, name, character, profile_path }));
+    const data = await res.json() as {
+      runtime?: number;
+      genres?: { name: string }[];
+      credits?: {
+        cast?: MovieDetails['cast'];
+        crew?: { name: string; job: string }[];
+      };
+      videos?: { results?: { key: string; site: string; type: string; official: boolean }[] };
+    };
+
+    // Prefer official YouTube trailers, then any YouTube trailer, then any YouTube video
+    const videos = (data.videos?.results ?? []).filter((v) => v.site === 'YouTube');
+    const trailer =
+      videos.find((v) => v.type === 'Trailer' && v.official) ??
+      videos.find((v) => v.type === 'Trailer') ??
+      videos.find((v) => v.type === 'Teaser') ??
+      videos[0];
+
+    return {
+      trailerKey: trailer?.key ?? null,
+      // TMDB returns cast in billing order
+      cast: (data.credits?.cast ?? [])
+        .slice(0, CAST_LIMIT)
+        .map(({ id, name, character, profile_path }) => ({ id, name, character, profile_path })),
+      directors: (data.credits?.crew ?? [])
+        .filter((person) => person.job === 'Director')
+        .map((person) => person.name),
+      genres: (data.genres ?? []).map((genre) => genre.name),
+      runtime: data.runtime || null,
+    };
   } catch {
-    // Cast is supplementary, so never fail the page over it
-    return [];
+    // Everything here is supplementary, so never fail the page over it
+    return NO_DETAILS;
   }
 }

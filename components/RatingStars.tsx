@@ -2,39 +2,12 @@
 
 import styles from './RatingStars.module.css';
 
-interface RatingDisplayProps {
-  value: number;
-  readOnly: true;
-  size?: number;
-  tooltip?: string;
-  onChange?: never;
-}
-
-interface RatingInputProps {
+interface RatingProps {
   value: number;
   onChange: (value: number) => void;
-  readOnly?: false;
-  size?: never;
-  tooltip?: never;
 }
 
-type RatingProps = RatingDisplayProps | RatingInputProps;
-
-export function Rating(props: RatingProps) {
-  if (props.readOnly) {
-    return (
-      <span
-        className={`${styles.badge} ${props.tooltip ? styles.hasTooltip : ''}`}
-        style={{ fontSize: props.size ?? 13 }}
-        data-tooltip={props.tooltip}
-      >
-        {props.value.toFixed(1)}
-      </span>
-    );
-  }
-
-  const { value, onChange } = props;
-
+export function Rating({ value, onChange }: RatingProps) {
   return (
     <div className={styles.inputGroup}>
       <input

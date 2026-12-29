@@ -15,6 +15,14 @@ export interface CastMember {
   profile_path: string | null;
 }
 
+export interface MovieDetails {
+  trailerKey: string | null; // YouTube video id
+  cast: CastMember[];
+  directors: string[];
+  genres: string[];
+  runtime: number | null;    // minutes
+}
+
 export interface TMDBSearchResponse {
   page: number;
   results: Movie[];
