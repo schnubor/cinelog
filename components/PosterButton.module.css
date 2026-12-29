@@ -27,6 +27,12 @@
   filter: none;
 }
 
+/* Stays on top while tiles cross each other */
+.poster[aria-pressed='true'] {
+  position: relative;
+  z-index: 1;
+}
+
 .poster[aria-pressed='true'] img {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

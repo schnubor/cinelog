@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import Link from 'next/link';
+import { animateTilesFrom, measureTiles, type TilePositions } from '@/lib/animate-tiles';
 import { averageRating } from '@/lib/rating';
 import { MONTHS, dayAndMonth, entryMonth, movieHref, type SortView } from '@/lib/year';
 import type { LogEntry } from '@/types';
@@ -33,6 +34,7 @@ export function YearView({
   onRemove,
 }: YearViewProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const tilesBefore = useRef<TilePositions | null>(null);
   const selectedMonth = selected ? entryMonth(selected) : -1;
 
   const months = MONTHS.map((name, i) => ({
@@ -51,7 +53,17 @@ export function YearView({
     scroller.scrollLeft = column
       ? column.offsetLeft + column.offsetWidth + 16 - scroller.clientWidth
       : 0;
+
+    // After scrolling, so tiles move to where they really end up
+    if (tilesBefore.current) animateTilesFrom(scroller, tilesBefore.current);
+    tilesBefore.current = null;
   }, [year, view]);
+
+  const changeView = (next: SortView) => {
+    if (next === view) return;
+    if (scrollerRef.current) tilesBefore.current = measureTiles(scrollerRef.current);
+    onViewChange(next);
+  };
 
   const comment = selected?.comment || selected?.commentPartner;
 
@@ -104,10 +116,10 @@ export function YearView({
 
       {entries.length > 0 && (
         <div className={styles.views} role="group" aria-label="Sort films">
-          <button aria-pressed={view === 'month'} onClick={() => onViewChange('month')}>
+          <button aria-pressed={view === 'month'} onClick={() => changeView('month')}>
             By month
           </button>
-          <button aria-pressed={view === 'rating'} onClick={() => onViewChange('rating')}>
+          <button aria-pressed={view === 'rating'} onClick={() => changeView('rating')}>
             By rating
           </button>
         </div>
@@ -126,7 +138,7 @@ export function YearView({
                     selected={entry.id === selected?.id}
                     onSelect={onSelect}
                   />
-                  <span className={styles.score}>{average}</span>
+                  <span className={styles.score} data-caption>{average}</span>
                 </li>
               );
             })}
@@ -140,7 +152,7 @@ export function YearView({
                 data-selected={i === selectedMonth || undefined}
                 data-empty={films.length === 0 || undefined}
               >
-                <span className={styles.label}>
+                <span className={styles.label} data-caption>
                   {name.slice(0, 3)}
                   {films.length > 0 && <b>{films.length}</b>}
                 </span>

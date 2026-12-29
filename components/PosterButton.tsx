@@ -16,12 +16,13 @@ export function PosterButton({ entry, detail, selected, onSelect }: PosterButton
   return (
     <button
       className={styles.poster}
+      data-film={entry.id}
       aria-pressed={selected}
       aria-label={`${entry.movie.title}, ${detail}`}
       title={entry.movie.title}
       onClick={() => onSelect(entry)}
     >
-      <img src={posterUrl(entry.movie.poster_path!, 'w185')} alt="" />
+      <img src={posterUrl(entry.movie.poster_path!, 'w185')} alt="" decoding="sync" />
     </button>
   );
 }
