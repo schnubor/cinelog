@@ -1,3 +1,4 @@
+import { connection } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import type { LogEntry, Movie } from '@/types';
 import { HomeClient } from './HomeClient';
@@ -50,7 +51,16 @@ async function getUser() {
 }
 
 export default async function HomePage() {
+  // Always render per request: the log, session and current year all change
+  await connection();
   const [entries, user] = await Promise.all([getLogEntries(), getUser()]);
 
-  return <HomeClient initialEntries={entries} isOwner={!!user} userId={user?.id} />;
+  return (
+    <HomeClient
+      initialEntries={entries}
+      isOwner={!!user}
+      userId={user?.id}
+      currentYear={String(new Date().getFullYear())}
+    />
+  );
 }

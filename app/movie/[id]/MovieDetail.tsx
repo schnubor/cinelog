@@ -3,9 +3,11 @@
 import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
+import { Backdrop } from '@/components/Backdrop';
 import { ParallaxCard } from '@/components/ParallaxCard';
 import { AddMovieModal } from '@/components/AddMovieModal';
 import type { MovieFormData } from '@/components/AddMovieModal';
+import { entryHref } from '@/lib/year';
 import { posterUrl } from '@/lib/tmdb-image';
 import type { CastMember, LogEntry } from '@/types';
 import styles from './MovieDetail.module.css';
@@ -69,8 +71,9 @@ export function MovieDetail({ entry: initialEntry, isOwner, trailerKey, cast }: 
 
   return (
     <div className={styles.page}>
+      <Backdrop movie={entry.movie} />
       <div className={styles.topBar}>
-        <button className={styles.back} onClick={() => router.push('/')}>
+        <button className={styles.back} onClick={() => router.push(entryHref(entry))}>
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16">
             <line x1="14" y1="10" x2="6" y2="10" />
             <polyline points="10,4 4,10 10,16" />

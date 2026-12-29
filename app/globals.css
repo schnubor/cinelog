@@ -7,15 +7,16 @@
 }
 
 :root {
-  --bg: #f6f4f0;
-  --bg-surface: #ffffff;
-  --bg-card: #f0ede8;
-  --text: #1a1a1a;
-  --text-muted: #8a8580;
-  --accent: #c45d3e;
-  --accent-glow: rgba(196, 93, 62, 0.12);
-  --border: rgba(0, 0, 0, 0.08);
-  --border-strong: rgba(0, 0, 0, 0.14);
+  color-scheme: dark;
+  --bg: #12100e;
+  --bg-surface: #1d1a17;
+  --bg-card: #2a2622;
+  --text: #f3eee6;
+  --text-muted: #aba298;
+  --accent: #e98563;
+  --accent-glow: rgba(233, 133, 99, 0.14);
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.2);
   --radius: 4px;
   font-family: var(--font-body, system-ui, sans-serif);
   color: var(--text);
@@ -41,11 +42,16 @@ button {
   font-family: inherit;
 }
 
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 input, textarea {
   font-family: inherit;
 }
 
 ::selection {
   background: var(--accent);
-  color: #fff;
+  color: var(--bg);
 }

@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import type { Movie } from '@/types';
 
 export const dynamic = 'force-dynamic';
-export const alt = 'Cinelog — 2026 Movie Journal';
+export const alt = 'Cinelog — Movie Journal';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -44,7 +44,7 @@ export default async function Image() {
           width: '100%',
           height: '100%',
           display: 'flex',
-          background: '#f6f4f0',
+          background: '#12100e',
           position: 'relative',
           overflow: 'hidden',
         }}
@@ -58,7 +58,7 @@ export default async function Image() {
             right: 0,
             bottom: 0,
             background:
-              'radial-gradient(ellipse at 30% 50%, rgba(196,93,62,0.08) 0%, transparent 70%)',
+              'radial-gradient(ellipse at 30% 50%, rgba(233,133,99,0.12) 0%, transparent 70%)',
             display: 'flex',
           }}
         />
@@ -86,7 +86,7 @@ export default async function Image() {
                 width: '8px',
                 height: '8px',
                 borderRadius: '50%',
-                background: '#c45d3e',
+                background: '#e98563',
                 marginRight: '12px',
                 display: 'flex',
               }}
@@ -95,7 +95,7 @@ export default async function Image() {
               style={{
                 fontFamily: 'DM Sans',
                 fontSize: '14px',
-                color: '#8a8580',
+                color: '#aba298',
                 letterSpacing: '2px',
                 textTransform: 'uppercase',
               }}
@@ -108,7 +108,7 @@ export default async function Image() {
             style={{
               fontFamily: 'Instrument Serif',
               fontSize: '72px',
-              color: '#1a1a1a',
+              color: '#f3eee6',
               lineHeight: 1,
               marginBottom: '20px',
             }}
@@ -120,11 +120,11 @@ export default async function Image() {
             style={{
               fontFamily: 'DM Sans',
               fontSize: '20px',
-              color: '#8a8580',
+              color: '#aba298',
               lineHeight: 1.5,
             }}
           >
-            Films we watched in cinema in 2026
+            Films we watched in cinema
           </span>
 
           <div
@@ -133,7 +133,7 @@ export default async function Image() {
               marginTop: '32px',
               width: '48px',
               height: '2px',
-              background: '#c45d3e',
+              background: '#e98563',
             }}
           />
         </div>
@@ -159,7 +159,7 @@ export default async function Image() {
                 height: '270px',
                 borderRadius: '6px',
                 overflow: 'hidden',
-                boxShadow: '0 4px 24px rgba(0,0,0,0.12)',
+                boxShadow: '0 4px 24px rgba(0,0,0,0.5)',
                 transform: i % 2 === 0 ? 'rotate(-1.5deg)' : 'rotate(1.5deg)',
               }}
             >

@@ -3,14 +3,38 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 60px 24px 100px;
+  padding: 36px 36px 100px;
   overflow-x: hidden;
+}
+
+/* Log view: the backdrop sits behind everything, edge to edge */
+.log {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100dvh;
+  padding: 36px 36px 48px;
+}
+
+.log .header,
+.log .main {
+  display: block;
+  margin: 0 auto;
+}
+
+.log .tagline,
+.log .authBtn {
+  color: var(--text);
+}
+
+.log .authBtn:hover {
+  opacity: 0.75;
 }
 
 .header {
   margin-bottom: 56px;
   width: 100%;
-  max-width: 960px;
+  max-width: 848px;
 }
 
 .headerTop {
@@ -73,6 +97,29 @@
   letter-spacing: 0.01em;
 }
 
+.yearSelect {
+  appearance: none;
+  padding: 0;
+  background: none;
+  border: none;
+  border-bottom: 1px dotted currentColor;
+  border-radius: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.yearSelect:hover {
+  color: var(--text);
+}
+
+.yearSelect:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .count {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -80,7 +127,7 @@
 
 .main {
   width: 100%;
-  max-width: 960px;
+  max-width: 848px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -118,28 +165,13 @@
   opacity: 0.5;
 }
 
-.empty {
-  color: var(--text-muted);
-  font-size: 14px;
-  text-align: center;
-  margin-top: 48px;
-}
-
-.processing {
-  color: var(--accent);
-  font-size: 13px;
-  letter-spacing: 0.02em;
-  animation: pulse 1.5s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
-}
-
 @media (max-width: 600px) {
   .app {
-    padding: 32px 16px 80px;
+    padding: 24px 16px 80px;
+  }
+
+  .log {
+    padding: 24px 16px 32px;
   }
 
   .header {

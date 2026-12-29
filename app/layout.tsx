@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Instrument_Serif, DM_Sans } from 'next/font/google';
 import './globals.css';
 
@@ -17,8 +17,12 @@ const dmSans = DM_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://cinelog.chko.org'),
-  title: 'Cinelog — 2026 Movie Journal',
-  description: 'A personal journal of every film watched in 2026.',
+  title: 'Cinelog — Movie Journal',
+  description: 'A personal journal of every film we watched in cinema.',
+};
+
+export const viewport: Viewport = {
+  themeColor: '#12100e',
 };
 
 export default function RootLayout({

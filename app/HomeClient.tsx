@@ -1,21 +1,29 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
-import { LogGrid } from "@/components/LogGrid";
+import { Backdrop } from "@/components/Backdrop";
+import { YearView } from "@/components/YearView";
 import { SearchBar } from "@/components/SearchBar";
 import { MovieGrid } from "@/components/MovieGrid";
 import { AddMovieModal } from "@/components/AddMovieModal";
 import type { MovieFormData } from "@/components/AddMovieModal";
 import { useDebounce } from "@/hooks/useDebounce";
+import { entryDate, entryHref, entryYear } from "@/lib/year";
 import type { Movie, LogEntry, TMDBSearchResponse } from "@/types";
 import styles from "./page.module.css";
+
+// Keeps year and film in the URL without a server round trip
+function replaceUrl(url: string) {
+    window.history.replaceState(null, "", url);
+}
 
 interface HomeClientProps {
     initialEntries: LogEntry[];
     isOwner: boolean;
     userId?: string;
+    currentYear: string;
 }
 
 type View = "log" | "add";
@@ -24,6 +32,7 @@ export function HomeClient({
     initialEntries,
     isOwner,
     userId,
+    currentYear,
 }: HomeClientProps) {
     const router = useRouter();
     const [entries, setEntries] = useState<LogEntry[]>(initialEntries);
@@ -32,6 +41,29 @@ export function HomeClient({
     const [results, setResults] = useState<Movie[]>([]);
     const [searching, setSearching] = useState(false);
     const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
+
+    // Newest first. The current year is always offered, but until something is
+    // logged in it we default to the latest year that has entries.
+    const entryYears = entries.map(entryYear);
+    const years = [...new Set([currentYear, ...entryYears])].sort().reverse();
+    const defaultYear = [...entryYears].sort().at(-1) ?? currentYear;
+    const params = useSearchParams();
+    const requestedYear = params.get("year");
+    const year =
+        requestedYear && years.includes(requestedYear)
+            ? requestedYear
+            : defaultYear;
+    const visibleEntries = entries
+        .filter((e) => entryYear(e) === year)
+        .sort(
+            (a, b) =>
+                entryDate(b).localeCompare(entryDate(a)) ||
+                b.loggedAt.localeCompare(a.loggedAt),
+        );
+    const selected =
+        visibleEntries.find((e) => e.id === params.get("film")) ??
+        visibleEntries[0] ??
+        null;
 
     const debouncedQuery = useDebounce(query, 350);
 
@@ -113,6 +145,7 @@ export function HomeClient({
             };
 
             setEntries((prev) => [entry, ...prev]);
+            replaceUrl(entryHref(entry));
             setSelectedMovie(null);
             setView("log");
             setQuery("");
@@ -148,7 +181,7 @@ export function HomeClient({
                         <h1 className={styles.logo}>Cinelog</h1>
                     </div>
                     <p className={styles.tagline}>
-                        Films we watched in cinema in 2026
+                        Films we watched in cinema
                     </p>
                 </header>
 
@@ -200,7 +233,8 @@ export function HomeClient({
 
     // Default: log view
     return (
-        <div className={styles.app}>
+        <div className={styles.log}>
+            <Backdrop movie={selected?.movie ?? null} />
             <header className={styles.header}>
                 <div className={styles.headerTop}>
                     <h1 className={styles.logo}>Cinelog</h1>
@@ -224,20 +258,38 @@ export function HomeClient({
                     </div>
                 </div>
                 <p className={styles.tagline}>
-                    Films we watched in cinema in 2026
-                    {entries.length > 0 && (
+                    Films we watched in cinema in{" "}
+                    {years.length > 1 ? (
+                        <select
+                            className={styles.yearSelect}
+                            value={year}
+                            onChange={(e) => replaceUrl(`/?year=${e.target.value}`)}
+                            aria-label="Year"
+                        >
+                            {years.map((y) => (
+                                <option key={y} value={y}>
+                                    {y}
+                                </option>
+                            ))}
+                        </select>
+                    ) : (
+                        year
+                    )}
+                    {visibleEntries.length > 0 && (
                         <span className={styles.count}>
-                            {" "}&middot; {entries.length} total
+                            {" "}&middot; {visibleEntries.length} total
                         </span>
                     )}
                 </p>
             </header>
 
             <main className={styles.main}>
-                <LogGrid
-                    entries={entries}
+                <YearView
+                    year={year}
+                    entries={visibleEntries}
+                    selected={selected}
                     isOwner={isOwner}
-                    onSelect={(entry) => router.push(`/movie/${entry.id}`)}
+                    onSelect={(entry) => replaceUrl(entryHref(entry))}
                     onRemove={handleRemove}
                 />
             </main>

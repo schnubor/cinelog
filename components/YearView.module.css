@@ -1,0 +1,205 @@
+/* ── Selected film ── */
+.film {
+  min-height: 326px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.date {
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 32px;
+  align-items: end;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: 52px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.7px;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.title a {
+  color: inherit;
+}
+
+.title a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+.comment {
+  margin-top: 12px;
+  max-width: 54ch;
+  font-size: 14px;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.actions {
+  display: flex;
+  gap: 20px;
+  margin-top: 12px;
+}
+
+.actions a,
+.actions button {
+  padding: 0;
+  background: none;
+  color: var(--text);
+  font-size: 13px;
+  text-decoration: underline;
+  text-decoration-color: rgba(243, 238, 230, 0.4);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.2s;
+}
+
+.actions a:hover,
+.actions button:hover {
+  text-decoration-color: currentColor;
+}
+
+.scores {
+  display: flex;
+  gap: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.scores dt {
+  margin-bottom: 3px;
+  font-size: 12px;
+}
+
+.scores dd {
+  font-family: var(--font-display);
+  font-size: 34px;
+  line-height: 1.1;
+}
+
+/* ── Months ── */
+.scroller {
+  position: relative;
+  margin-top: 32px;
+}
+
+.year {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+}
+
+.month {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 6px;
+}
+
+.label {
+  display: flex;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.label b {
+  font-weight: 500;
+  color: var(--text);
+}
+
+.month[data-empty] .label {
+  border-color: var(--border-strong);
+}
+
+.month[data-selected] .label {
+  border-color: var(--accent);
+}
+
+.poster {
+  /* Posters shrink once a month holds more than five, to keep the page height */
+  width: calc(100% * min(1, 5 / var(--tallest)));
+  padding: 0;
+  background: none;
+  border-radius: 2px;
+  transition: transform 0.2s ease-out;
+}
+
+.poster img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2/3;
+  object-fit: cover;
+  border-radius: 2px;
+  background: var(--bg-card);
+  filter: brightness(0.78);
+  transition: filter 0.2s;
+}
+
+.poster:hover {
+  transform: translateY(-3px);
+}
+
+.poster:hover img,
+.poster[aria-pressed='true'] img {
+  filter: none;
+}
+
+.poster[aria-pressed='true'] img {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .film {
+    min-height: 316px;
+  }
+
+  .title {
+    font-size: 38px;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .scores dd {
+    font-size: 28px;
+  }
+
+  .scroller {
+    margin: 20px -16px 0;
+    padding: 6px 0 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .year {
+    grid-template-columns: repeat(12, 58px);
+    width: max-content;
+    padding: 0 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster,
+  .poster img {
+    transition: none;
+  }
+}
