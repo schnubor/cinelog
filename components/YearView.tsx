@@ -3,20 +3,10 @@
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { averageRating } from '@/lib/rating';
-import { entryDate, movieHref, type SortView } from '@/lib/year';
+import { MONTHS, dayAndMonth, entryMonth, movieHref, type SortView } from '@/lib/year';
 import type { LogEntry } from '@/types';
 import { PosterButton } from './PosterButton';
 import styles from './YearView.module.css';
-
-const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
-
-const monthIndex = (entry: LogEntry) => Number(entryDate(entry).slice(5, 7)) - 1;
-
-const dayAndMonth = (entry: LogEntry) =>
-  `${Number(entryDate(entry).slice(8, 10))} ${MONTHS[monthIndex(entry)]}`;
 
 const score = (value: number | null) => (value == null ? '–' : value.toFixed(1));
 
@@ -43,12 +33,12 @@ export function YearView({
   onRemove,
 }: YearViewProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const selectedMonth = selected ? monthIndex(selected) : -1;
+  const selectedMonth = selected ? entryMonth(selected) : -1;
 
   const months = MONTHS.map((name, i) => ({
     name,
     // Oldest first, so stacks grow upwards through the month
-    films: entries.filter((e) => monthIndex(e) === i).reverse(),
+    films: entries.filter((e) => entryMonth(e) === i).reverse(),
   }));
   const tallest = Math.max(1, ...months.map((m) => m.films.length));
 
