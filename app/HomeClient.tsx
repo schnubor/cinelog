@@ -10,7 +10,8 @@ import { MovieGrid } from "@/components/MovieGrid";
 import { AddMovieModal } from "@/components/AddMovieModal";
 import type { MovieFormData } from "@/components/AddMovieModal";
 import { useDebounce } from "@/hooks/useDebounce";
-import { entryDate, entryHref, entryYear } from "@/lib/year";
+import { averageRating } from "@/lib/rating";
+import { entryDate, entryYear, homeHref, parseView } from "@/lib/year";
 import type { Movie, LogEntry, TMDBSearchResponse } from "@/types";
 import styles from "./page.module.css";
 
@@ -53,17 +54,20 @@ export function HomeClient({
         requestedYear && years.includes(requestedYear)
             ? requestedYear
             : defaultYear;
+    const sortView = parseView(params.get("view"));
     const visibleEntries = entries
         .filter((e) => entryYear(e) === year)
         .sort(
             (a, b) =>
+                (sortView === "rating"
+                    ? averageRating(b) - averageRating(a)
+                    : 0) ||
                 entryDate(b).localeCompare(entryDate(a)) ||
                 b.loggedAt.localeCompare(a.loggedAt),
         );
-    const selected =
-        visibleEntries.find((e) => e.id === params.get("film")) ??
-        visibleEntries[0] ??
-        null;
+    // Without a chosen film, open on the first one: the newest or the best
+    const chosen = visibleEntries.find((e) => e.id === params.get("film"));
+    const selected = chosen ?? visibleEntries[0] ?? null;
 
     const debouncedQuery = useDebounce(query, 350);
 
@@ -145,13 +149,13 @@ export function HomeClient({
             };
 
             setEntries((prev) => [entry, ...prev]);
-            replaceUrl(entryHref(entry));
+            replaceUrl(homeHref(entryYear(entry), sortView, entry.id));
             setSelectedMovie(null);
             setView("log");
             setQuery("");
             setResults([]);
         },
-        [userId],
+        [userId, sortView],
     );
 
     const handleRemove = useCallback(async (id: string) => {
@@ -263,7 +267,9 @@ export function HomeClient({
                         <select
                             className={styles.yearSelect}
                             value={year}
-                            onChange={(e) => replaceUrl(`/?year=${e.target.value}`)}
+                            onChange={(e) => 
+                                replaceUrl(homeHref(e.target.value, sortView))
+                            }
                             aria-label="Year"
                         >
                             {years.map((y) => (
@@ -286,10 +292,16 @@ export function HomeClient({
             <main className={styles.main}>
                 <YearView
                     year={year}
+                    view={sortView}
                     entries={visibleEntries}
                     selected={selected}
                     isOwner={isOwner}
-                    onSelect={(entry) => replaceUrl(entryHref(entry))}
+                    onSelect={(entry) =>
+                        replaceUrl(homeHref(year, sortView, entry.id))
+                    }
+                    onViewChange={(next) =>
+                        replaceUrl(homeHref(year, next, chosen?.id))
+                    }
                     onRemove={handleRemove}
                 />
             </main>

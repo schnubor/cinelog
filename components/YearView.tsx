@@ -2,9 +2,10 @@
 
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import Link from 'next/link';
-import { posterUrl } from '@/lib/tmdb-image';
-import { entryDate } from '@/lib/year';
+import { averageRating } from '@/lib/rating';
+import { entryDate, movieHref, type SortView } from '@/lib/year';
 import type { LogEntry } from '@/types';
+import { PosterButton } from './PosterButton';
 import styles from './YearView.module.css';
 
 const MONTHS = [
@@ -21,15 +22,26 @@ const score = (value: number | null) => (value == null ? '–' : value.toFixed(1
 
 interface YearViewProps {
   year: string;
-  /** Films of this year, newest first */
+  view: SortView;
+  /** Films of this year in the order of the view: newest or best first */
   entries: LogEntry[];
   selected: LogEntry | null;
   isOwner: boolean;
   onSelect: (entry: LogEntry) => void;
+  onViewChange: (view: SortView) => void;
   onRemove: (id: string) => void;
 }
 
-export function YearView({ year, entries, selected, isOwner, onSelect, onRemove }: YearViewProps) {
+export function YearView({
+  year,
+  view,
+  entries,
+  selected,
+  isOwner,
+  onSelect,
+  onViewChange,
+  onRemove,
+}: YearViewProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const selectedMonth = selected ? monthIndex(selected) : -1;
 
@@ -40,8 +52,8 @@ export function YearView({ year, entries, selected, isOwner, onSelect, onRemove 
   }));
   const tallest = Math.max(1, ...months.map((m) => m.films.length));
 
-  // On phones the months scroll sideways: start with the selected month at the
-  // right edge. Not on every selection, so tapping posters doesn't move them.
+  // On phones the posters scroll sideways: start with the selected film in view,
+  // at the right edge. Not on every selection, so tapping posters doesn't move them.
   useLayoutEffect(() => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
@@ -49,7 +61,7 @@ export function YearView({ year, entries, selected, isOwner, onSelect, onRemove 
     scroller.scrollLeft = column
       ? column.offsetLeft + column.offsetWidth + 16 - scroller.clientWidth
       : 0;
-  }, [year]);
+  }, [year, view]);
 
   const comment = selected?.comment || selected?.commentPartner;
 
@@ -62,11 +74,11 @@ export function YearView({ year, entries, selected, isOwner, onSelect, onRemove 
             <div className={styles.row}>
               <div>
                 <h2 className={styles.title}>
-                  <Link href={`/movie/${selected.id}`}>{selected.movie.title}</Link>
+                  <Link href={movieHref(selected.id, view)}>{selected.movie.title}</Link>
                 </h2>
                 {comment && <p className={styles.comment}>{comment}</p>}
                 <div className={styles.actions}>
-                  <Link href={`/movie/${selected.id}`}>View details</Link>
+                  <Link href={movieHref(selected.id, view)}>View details</Link>
                   {isOwner && (
                     <button
                       onClick={() => {
@@ -100,34 +112,62 @@ export function YearView({ year, entries, selected, isOwner, onSelect, onRemove 
         )}
       </section>
 
-      <div className={styles.scroller} ref={scrollerRef}>
-        <div className={styles.year} style={{ '--tallest': tallest } as CSSProperties}>
-          {months.map(({ name, films }, i) => (
-            <div
-              key={name}
-              className={styles.month}
-              data-selected={i === selectedMonth || undefined}
-              data-empty={films.length === 0 || undefined}
-            >
-              <span className={styles.label}>
-                {name.slice(0, 3)}
-                {films.length > 0 && <b>{films.length}</b>}
-              </span>
-              {films.map((entry) => (
-                <button
-                  key={entry.id}
-                  className={styles.poster}
-                  aria-pressed={entry.id === selected?.id}
-                  aria-label={`${entry.movie.title}, ${dayAndMonth(entry)}`}
-                  title={entry.movie.title}
-                  onClick={() => onSelect(entry)}
-                >
-                  <img src={posterUrl(entry.movie.poster_path!, 'w185')} alt="" />
-                </button>
-              ))}
-            </div>
-          ))}
+      {entries.length > 0 && (
+        <div className={styles.views} role="group" aria-label="Sort films">
+          <button aria-pressed={view === 'month'} onClick={() => onViewChange('month')}>
+            By month
+          </button>
+          <button aria-pressed={view === 'rating'} onClick={() => onViewChange('rating')}>
+            By rating
+          </button>
         </div>
+      )}
+
+      <div className={styles.scroller} ref={scrollerRef}>
+        {view === 'rating' && entries.length > 0 ? (
+          <ol className={styles.ranking}>
+            {entries.map((entry) => {
+              const average = averageRating(entry).toFixed(1);
+              return (
+                <li key={entry.id} data-selected={entry.id === selected?.id || undefined}>
+                  <PosterButton
+                    entry={entry}
+                    detail={`rated ${average}`}
+                    selected={entry.id === selected?.id}
+                    onSelect={onSelect}
+                  />
+                  <span className={styles.score}>{average}</span>
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          <div className={styles.year} style={{ '--tallest': tallest } as CSSProperties}>
+            {months.map(({ name, films }, i) => (
+              <div
+                key={name}
+                className={styles.month}
+                data-selected={i === selectedMonth || undefined}
+                data-empty={films.length === 0 || undefined}
+              >
+                <span className={styles.label}>
+                  {name.slice(0, 3)}
+                  {films.length > 0 && <b>{films.length}</b>}
+                </span>
+                {films.map((entry) => (
+                  <div key={entry.id} className={styles.stacked}>
+                    <PosterButton
+                      entry={entry}
+                      detail={dayAndMonth(entry)}
+                      selected={entry.id === selected?.id}
+                      onSelect={onSelect}
+                    />
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </>
   );
